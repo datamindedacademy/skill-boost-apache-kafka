@@ -20,7 +20,7 @@ docker compose up -d --wait
 
 ## Read and write live events
 
-In terminal A, start the consumer for the `shipping` group. Leave it running. If the topic is empty, the consumer waits for new records.
+In terminal 1, start the consumer for the `shipping` group. Leave it running. If the topic is empty, the consumer waits for new records.
 
 ```bash
 ./kafka kafka-console-consumer --topic orders --group shipping --from-beginning \
@@ -28,7 +28,7 @@ In terminal A, start the consumer for the `shipping` group. Leave it running. If
   --formatter-property print.key=true --formatter-property print.timestamp=true
 ```
 
-In terminal B, start the console producer:
+In terminal 2, start the console producer:
 
 ```bash
 ./kafka kafka-console-producer --topic orders --sync --command-property acks=all \
@@ -42,7 +42,7 @@ ORD-101|{"order_id":"ORD-101","event_type":"ORDER_CREATED","amount":149.99}
 ORD-102|{"order_id":"ORD-102","event_type":"ORDER_CREATED","amount":79.99}
 ```
 
-In terminal A, write down the partition and offset of the `ORD-101` creation event. You will use both numbers in the last step. Compare them with `ORD-102`. Can the two records have the same offset?
+In terminal 1, write down the partition and offset of the `ORD-101` creation event. You will use both numbers in the last step. Compare them with `ORD-102`. Can the two records have the same offset?
 
 In Kafbat, open **Topics → orders → Messages**. Inspect the key, value and timestamp of one record.
 
@@ -55,9 +55,9 @@ Each partition starts counting at 0. The two orders went to different partitions
 
 ## Stop and restart shipping
 
-After both orders appear in terminal A, wait at least five seconds for the consumer to save its position. Press Ctrl+C to stop it. Leave the producer running.
+After both orders appear in terminal 1, wait at least five seconds for the consumer to save its position. Press Ctrl+C to stop it. Leave the producer running.
 
-In terminal B, send one more line:
+In terminal 2, send one more line:
 
 ```text
 ORD-101|{"order_id":"ORD-101","event_type":"PAYMENT_RECEIVED","amount":149.99}
@@ -65,7 +65,7 @@ ORD-101|{"order_id":"ORD-101","event_type":"PAYMENT_RECEIVED","amount":149.99}
 
 When the prompt returns, stop the producer with Ctrl+C. Refresh the messages in Kafbat. Can you find the payment even though the shipping service was offline?
 
-In terminal A, restart the `shipping` consumer with the same command as before:
+In terminal 1, restart the `shipping` consumer with the same command as before:
 
 ```bash
 ./kafka kafka-console-consumer --topic orders --group shipping --from-beginning \
@@ -86,7 +86,7 @@ The `shipping` consumer saved its place in each partition after reading the two 
 
 Shipping has now read all three events. Which of them can a new consumer group read?
 
-In terminal A, run the command without `--group shipping`. The console tool creates a new group for this run.
+In terminal 1, run the command without `--group shipping`. The console tool creates a new group for this run.
 
 ```bash
 ./kafka kafka-console-consumer --topic orders --from-beginning \
@@ -109,7 +109,7 @@ Look at the two lines for `ORD-101`. You always see `ORDER_CREATED` before `PAYM
 
 Shipping needs the original `ORDER_CREATED` event for `ORD-101`. Both events for this order have the same key. Use the partition and offset you wrote down to select the creation event.
 
-In terminal A, replace `--partition 0` and `--offset 0` with your values if they differ. `--max-messages 1` stops the consumer after one record.
+In terminal 1, replace `--partition 0` and `--offset 0` with your values if they differ. `--max-messages 1` stops the consumer after one record.
 
 ```bash
 ./kafka kafka-console-consumer --topic orders --partition 0 --offset 0 \
