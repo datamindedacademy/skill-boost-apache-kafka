@@ -2,7 +2,7 @@
 
 15 minutes: 1 minute to introduce the lab, 12 minutes to code, 2 minutes to discuss delivery.
 
-The analytics team wants to follow each order from checkout to shipping. Send nine events, read them as Python dictionaries and find out how the key affects their placement.
+The checkout service needs to publish order updates automatically. The analytics team wants to know whether customers paid before their orders shipped. Follow one order through both Python applications.
 
 Run commands from the repository root. You need `uv` and the `orders` topic from [Exercise 01](../01-meet-your-cluster/). Exercise 02 is optional.
 
@@ -18,25 +18,30 @@ docker compose up -d --wait
 
 </details>
 
+Install the Python dependencies:
+
 ```bash
 uv sync --locked
 ```
 
-Open [producer.py](producer.py) and [consumer.py](consumer.py). Add this import to both files:
+## 1. Publish order updates from checkout
+
+Look at `order_events()` in [producer.py](producer.py). It generates nine events for three orders: first the orders, then the payments, then the shipping updates.
+
+Kafka stores bytes. The producer uses `JsonSerializer()` to convert each Python dictionary to JSON bytes. The consumer uses it to turn those bytes back into a dictionary.
+
+Add this import to `producer.py` and [consumer.py](consumer.py):
 
 ```python
 from kafka.serializer import JsonSerializer
 ```
 
-Kafka stores keys and values as bytes. `kafka-python` uses `JsonSerializer()` in both directions: it converts dictionaries to JSON bytes and JSON bytes back to dictionaries. Encode the order ID separately as the key.
-
-## 1. Publish three orders with three events each
-
-In `producer.py`, replace each `...` under TODOs 1 and 2.
+In `producer.py`, replace each `...` under TODOs 1 and 2:
 
 1. Connect to `BROKERS`. The script runs on the host, so it uses the three `localhost` ports.
-2. Set `acks` to `"all"` to wait for all in-sync replicas. Set the value serializer to `JsonSerializer()`.
-3. Use the order ID as a UTF-8 key. Send the complete event dictionary to `orders`.
+2. Set `acks` to `"all"` so checkout waits for all in-sync replicas to confirm the write.
+3. Set the value serializer to `JsonSerializer()`.
+4. Encode the order ID as the UTF-8 key. Send the complete event dictionary as the value to `orders`.
 
 <details>
 <summary>Hint: how do I pass the key and value?</summary>
@@ -46,23 +51,28 @@ key = str(event["order_id"]).encode("utf-8")
 delivery = producer.send("orders", key=key, value=event)
 ```
 
-`send()` queues the record. `delivery.get(timeout=30)` waits for confirmation and returns the partition and offset. A timeout here is in seconds.
+`send()` queues the record. `delivery.get(timeout=30)` waits up to 30 seconds for confirmation and returns the partition and offset.
 
 </details>
 
-Predict which events must share a partition. Run the producer and compare the three lines for `ORD-201`.
+Will all three updates for `ORD-201` land in the same partition even though other orders arrive in between? Run the producer:
 
 ```bash
 uv run exercises/03-python-applications/producer.py
 ```
 
-## 2. Read the events as analytics
+Compare the three lines for `ORD-201`. Note the partition and offset of `PAYMENT_RECEIVED` so you can find the same payment in step 2.
 
-In `consumer.py`, replace each `...` under TODOs 3 and 4.
+## 2. Follow an order in the analytics application
 
-1. Connect to `BROKERS` and use `"analytics"` as the group ID.
-2. Start at `"earliest"` when the group has no saved position. Set the value deserializer to `JsonSerializer()`.
-3. Subscribe to a list containing the topic name `"orders"`.
+The producer already finished. How can a new consumer read those nine events?
+
+In `consumer.py`, replace each `...` under TODOs 3 and 4:
+
+1. Connect to `BROKERS`. Use `"analytics"` as the group ID so the team can track its own progress.
+2. Set `auto_offset_reset` to `"earliest"` so the group can read earlier events when it has no saved offset.
+3. Use `JsonSerializer()` as the value deserializer to get Python dictionaries back.
+4. Subscribe to a list containing the topic name `"orders"`.
 
 <details>
 <summary>Hint: Kafka properties and Python arguments</summary>
@@ -78,16 +88,20 @@ Use `consumer.subscribe(["orders"])`. The client polls Kafka as the `for` loop r
 
 </details>
 
+Run the consumer and look for the payment you noted in step 1:
+
 ```bash
 uv run exercises/03-python-applications/consumer.py
 ```
 
-Let the consumer exit after 10 seconds without new events. It commits its position after each print. Run it again without sending anything. What does it print this time?
+Match the partition and offset. Does `ORDER_SHIPPED` for `ORD-201` come before or after the payment?
+
+The consumer exits after 10 seconds without new events. Will it print the same payment on a second run? Run only the consumer again.
 
 <details>
-<summary>Check your output</summary>
+<summary>What happened to the payment on the second run?</summary>
 
-The first run reads the nine new events. It can also read the earlier console events. Look for these three lines among the results. Your offsets can differ.
+The first run reads the nine new events. You can also see events from Exercise 02. Here is one order from the first run. Your offsets can differ.
 
 ```text
 P1 offset=1 key=b'ORD-201' ORD-201 ORDER_CREATED
@@ -95,30 +109,32 @@ P1 offset=2 key=b'ORD-201' ORD-201 PAYMENT_RECEIVED
 P1 offset=3 key=b'ORD-201' ORD-201 ORDER_SHIPPED
 ```
 
-The key stays in bytes. The value is a dictionary. For each partition, a committed offset tells the group where to resume. The second run finds no new records, so it exits without printing any.
+`key=b'ORD-201'` shows the key as bytes. The consumer reads the order ID and event type from the dictionary.
+
+Look at `consumer.commit()` after `print()`. It saves the next offset to read for the `analytics` group. The second run resumes at the end of each partition, so it exits without printing any events.
 
 </details>
 
-## 3. Change the key
+## 3. Try the store ID as the key
 
-Suppose the producer uses the store ID for every order. How many partitions will get new events? Replace the `key =` line in the producer with:
+A developer suggests grouping orders by store. All three orders come from `store-1`. If you use the store ID as the key, how many partitions will get new events?
+
+In `producer.py`, replace the `key =` line with:
 
 ```python
 key = b"store-1"
 ```
 
-Run the producer and consumer again. The generator reuses the same orders with fresh event IDs. Compare the partition numbers with the first run, then restore the order ID key.
+Run the producer, then the consumer. The generator reuses the three orders with fresh event IDs. Compare the partition numbers for `ORD-201`, `ORD-203` and `ORD-205` with your first run.
 
 <details>
-<summary>Why did the distribution change?</summary>
+<summary>Why did all nine events go to one partition?</summary>
 
-The default partitioner hashes the key bytes. With the same partition count, the same key goes to the same partition. The three example order IDs use all three partitions. Different keys can also land on the same partition.
+The producer hashes the key bytes to choose a partition. As long as the partition count stays the same, the same key goes to the same partition.
 
-All nine records for `store-1` go to one partition. That limits how much work multiple consumers in the same group can share.
+The three order IDs happen to use all three partitions. Different keys can also land on the same partition. With `store-1`, every event has the same key, even though the order IDs in the values still differ.
 
 </details>
-
-Finish when you can trace one order by partition and offset and explain how the key changes the distribution.
 
 <details>
 <summary>Full solutions and commands to catch up</summary>
@@ -134,17 +150,32 @@ uv run solutions/03-python-applications/consumer.py
 
 ### Optional challenge
 
-Set `key = None` and run the producer twice. Check whether one order spans multiple partitions. With no key, the producer can send related events to different partitions. A single run can still put them together by chance.
+What if checkout sends no key at all? Set `key = None` and run the producer twice. In each run, compare the three partition numbers for `ORD-201`.
 
-## Debrief: what if the consumer crashes?
+<details>
+<summary>My three events still went to the same partition. Why?</summary>
 
-Imagine a database insert in place of `print()`. The insert succeeds, then the consumer crashes before `commit()`. What happens on restart? What if you reverse the two operations?
+Without a key, this producer picks a partition at random. Related events can end up together by chance. If they land in different partitions, Kafka cannot guarantee which one the consumer reads first.
+
+</details>
+
+## Debrief: why did analytics count one payment twice?
+
+Imagine a customer paid 99.95 for `ORD-201` once. The analytics dashboard shows 199.90 for that order. Both entries have the same `event_id`.
+
+Suppose `consumer.py` writes each payment to a database instead of printing it. The insert succeeds, then the consumer crashes before `commit()`. Which event will it read again? What if you commit before the insert instead?
 
 <details>
 <summary>Delivery guarantees</summary>
 
-Processing before the commit allows a retry after a crash (at least once). The database can receive the same event twice. A unique `event_id` lets the database ignore a repeated insert safely.
+If you insert first, the saved offset still points to the payment when the consumer crashes. On restart, the consumer can insert it again. This is *at-least-once* processing. A unique constraint on `event_id` lets the database detect a duplicate so the application can skip it safely.
 
-Committing first can skip work after a crash (at most once). Kafka transactions can commit Kafka output and input offsets together for exactly-once processing within Kafka. A separate database write needs its own coordination or duplicate handling.
+If you commit first and crash before the insert, the consumer skips the payment on restart. This is *at-most-once* processing.
+
+Kafka transactions can commit Kafka output and input offsets together for exactly-once processing within Kafka. A separate database write needs its own coordination or duplicate handling.
 
 </details>
+
+With `store-1` as the key, all nine events went to one partition. Would adding more consumers help?
+
+Restore the order ID as the key in `producer.py`. Leave the cluster running for [04. Scaling consumers](../04-scaling-consumers/).

@@ -2,20 +2,32 @@
 
 10 minutes: 1 minute to introduce the lab, 8 minutes to work, 1 minute to compare results.
 
-The store needs a place to publish order events. Start three Kafka nodes, create the `orders` topic and find the broker that accepts writes for each partition.
+The store is about to accept its first online order. If one server goes offline, where can the team find another copy of that order?
 
-## Start the cluster
+You need Docker with Compose. Run all commands from the repository root.
 
-Run all commands from the repository root. You need Docker with Compose. Open [compose.yaml](../../compose.yaml) and find `KAFKA_PROCESS_ROLES` and `KAFKA_NODE_ID`.
+## 1. Meet the three brokers
 
-Each node has two roles. The broker stores records. The controller participates in the quorum that manages cluster metadata. The three controllers elect one active controller.
+Start the local cluster. Each Kafka node runs in its own container:
 
 ```bash
 docker compose up -d --wait
 docker compose ps
 ```
 
-Make sure that `kafka-1`, `kafka-2`, `kafka-3` and `kafka-ui` are healthy. Open [Kafbat UI](http://localhost:8080), select `workshop` and open **Brokers**. Match the three broker IDs to the Compose file.
+Wait until `kafka-1`, `kafka-2`, `kafka-3` and `kafka-ui` are healthy. Open [Kafbat UI](http://localhost:8080), select `workshop` and open **Brokers**.
+
+Docker shows four containers. Why does Kafbat show only three brokers? Match each broker ID to `KAFKA_NODE_ID` in [compose.yaml](../../compose.yaml). What roles do you see under `KAFKA_PROCESS_ROLES`?
+
+<details>
+<summary>What does each container do?</summary>
+
+`kafka-ui` runs Kafbat. Each of the three Kafka nodes has two jobs:
+
+- As a broker, it stores records.
+- As a controller, it helps track which brokers and partitions exist. The three controllers form a quorum and elect one active controller.
+
+</details>
 
 <details>
 <summary>One service is still starting or the UI shows no brokers</summary>
@@ -28,22 +40,24 @@ docker compose logs --tail 50 kafka-1
 
 </details>
 
-## Create the orders topic
+## 2. Give checkout a place to publish orders
 
-First, run Kafka's topic tool inside a broker container. The bootstrap addresses tell the tool where to ask for cluster metadata.
+The checkout service will send order updates to a topic called `orders`. Does it exist yet? Run Kafka's topic tool inside `kafka-1` to find out:
 
 ```bash
 docker compose exec kafka-1 /opt/kafka/bin/kafka-topics.sh \
   --bootstrap-server kafka-1:19092,kafka-2:19092,kafka-3:19092 --list
 ```
 
-An empty list is normal on a fresh cluster. The [wrapper](../../kafka) selects a running broker and supplies the addresses. Try the same command with it:
+An empty list is normal on a fresh cluster. The three bootstrap addresses tell the tool how to reach Kafka. Try the [wrapper](../../kafka), which picks a running broker and supplies the addresses:
 
 ```bash
 ./kafka kafka-topics --list
 ```
 
-Predict: with three partitions and a replication factor of three, how many copies of each partition will Kafka store? How many copies will each broker hold?
+The store wants to spread orders across three partitions and keep three copies of each partition. How many copies does that make in total? How many will each broker store?
+
+Create `orders` with a replication factor of three:
 
 ```bash
 ./kafka kafka-topics --create --if-not-exists --topic orders \
@@ -53,13 +67,15 @@ Predict: with three partitions and a replication factor of three, how many copie
 
 `--if-not-exists` lets you repeat this step. It leaves an existing topic and its settings unchanged.
 
-## Find the leaders
+## 3. Find the copies of an order
+
+Suppose the first order goes to partition 0. Which broker accepts the write? Which brokers keep the other copies?
 
 ```bash
 ./kafka kafka-topics --describe --topic orders
 ```
 
-In Kafbat, open **Topics → orders → Overview**. Compare partition 0 with the CLI output. Hover over the replica IDs to find its leader. Repeat for partitions 1 and 2.
+Find `Leader` and `Replicas` in the row for partition 0. In Kafbat, open **Topics → orders → Overview** and hover over the replica IDs. Can you find the same leader?
 
 <details>
 <summary>How do I read a partition row?</summary>
@@ -68,24 +84,24 @@ In Kafbat, open **Topics → orders → Overview**. Compare partition 0 with the
 Partition: 0    Leader: 1    Replicas: 1,2,3    Isr: 1,2,3
 ```
 
-In this example, broker 1 accepts writes for partition 0. The other two brokers follow it. `Isr` lists the in-sync replicas, including the leader. Your leader IDs and replica order can differ.
+Here, broker 1 accepts the order. Brokers 2 and 3 copy it from broker 1. Each copy is a replica. `Isr` lists the replicas that are in sync, including the leader. Your leader can be different.
 
 </details>
+
+Find the leaders of partitions 1 and 2 as well. Now pick one broker ID and count how often it appears under `Replicas` across all three rows. Does that match your prediction?
 
 <details>
-<summary>Check your prediction</summary>
+<summary>Does Kafka store nine copies of each order?</summary>
 
-Each partition has three replicas, including its leader. Three partitions give nine replicas in total. Each broker stores one copy of each partition. On a healthy cluster, all nine replicas are in sync.
+Each order event goes to one partition, so Kafka stores three copies of that event. Across all three partitions, there are nine partition replicas. Each broker stores one copy of each partition.
 
-The replication factor sets the number of copies. `min.insync.replicas=2` sets the minimum number of in-sync replicas for writes with `acks=all`.
+The topic also has `min.insync.replicas=2`. A producer using `acks=all` needs at least two replicas in sync to write. You will test this by stopping a broker in [Exercise 05](../05-broker-failure/).
 
 </details>
-
-Finish when you can name the leader for each partition and explain where the nine replicas live. Leave the cluster running for [02. Your first events](../02-first-events/).
 
 ### Optional challenge
 
-Find the active KRaft controller. Is it also the leader of partition 0? Do the roles have to coincide?
+The cluster has one active KRaft controller. Each partition has a leader. Is the active controller also the leader of partition 0 on your cluster?
 
 <details>
 <summary>Command and answer</summary>
@@ -94,6 +110,8 @@ Find the active KRaft controller. Is it also the leader of partition 0? Do the r
 ./kafka kafka-metadata-quorum describe --status
 ```
 
-`LeaderId` identifies the active controller. Each topic partition has its own leader. A combined node can hold both roles, but the elections are separate.
+Compare `LeaderId` with `Leader` for partition 0. The same node can hold both roles, but Kafka chooses them separately.
 
 </details>
+
+Leave the cluster running for [02. Your first events](../02-first-events/).
