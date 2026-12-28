@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ! ${1:-} =~ ^kafka-[a-z0-9-]+(\.sh)?$ ]]; then
+    echo 'Usage: ./kafka <kafka-command> [arguments], e.g. ./kafka kafka-topics --list' >&2
+    exit 2
+fi
+
+command=${1%.sh}
+shift
+cd "$(dirname "$0")"
+
+# The leader failure exercise can stop any one of the three brokers.
+brokers=$(docker compose ps --status running --services kafka-1 kafka-2 kafka-3)
+if [[ -z $brokers ]]; then
+    echo 'No Kafka broker is running. Start the cluster with docker compose up -d --wait.' >&2
+    exit 1
+fi
+
+broker=${brokers%%$'\n'*}
+bootstrap=""
+for service in $brokers; do
+    bootstrap+="${bootstrap:+,}$service:19092"
+done
+
+options=(exec)
+if [[ ! -t 0 || ! -t 1 ]]; then
+    options+=(-T)
+fi
+exec docker compose "${options[@]}" "$broker" "/opt/kafka/bin/$command.sh" \
+    --bootstrap-server "$bootstrap" "$@"

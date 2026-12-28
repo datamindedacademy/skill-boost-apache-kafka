@@ -1,5 +1,5 @@
 [project]
-name = "academy-template"
+name = "skill-boost-apache-kafka"
 version = "0.1.0"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = ["kafka-python>=3.0.13,<4"]
