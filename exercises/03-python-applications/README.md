@@ -70,7 +70,7 @@ The producer already finished. How can a new consumer read those nine events?
 In `consumer.py`, replace each `...` under TODOs 3 and 4:
 
 1. Connect to `BROKERS`. Use `"analytics"` as the group ID so the team can track its own progress.
-2. Set `auto_offset_reset` to `"earliest"` so the group can read earlier events when it has no saved offset.
+2. Set `auto_offset_reset` to `"earliest"`. Like `--from-beginning` in the CLI, this starts at the oldest available event in each partition where the group has no valid saved offset.
 3. Use `JsonSerializer()` as the value deserializer to get Python dictionaries back.
 4. Subscribe to a list containing the topic name `"orders"`.
 

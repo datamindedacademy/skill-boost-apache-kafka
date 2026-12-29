@@ -4,7 +4,7 @@
 
 Customers are placing orders when a Kafka broker goes offline. Can the checkout service keep publishing orders? Can the shipping team still read them?
 
-Stop any clients from earlier labs. Open four terminals at the repository root. You need Docker Compose, `uv` and [Kafbat UI](http://localhost:8080).
+Stop any clients from earlier labs. Open five terminals at the repository root. You need Docker Compose, `uv` and [Kafbat UI](http://localhost:8080).
 
 <details>
 <summary>Starting here? Prepare the cluster and topic</summary>
@@ -116,9 +116,9 @@ Refresh **Brokers** in Kafbat. Then open **Topics → failover → Overview**. L
 
 </details>
 
-### Optional challenge
+### Confirm the new leader in the broker logs
 
-Open terminal 5 at the repository root and run:
+While the failed broker is still offline, run this in terminal 5:
 
 ```bash
 ./scripts/watch-logs.sh
@@ -145,7 +145,9 @@ In terminal 4, use the name you saved in step 3 to restart the same container:
 docker compose start "$broker"
 ```
 
-Watch terminal 3. The container can appear under `Running` before its ID returns to `Isr`. Wait for all three IDs in `Isr`, then repeat the command from step 3 in terminal 4:
+Watch terminal 3. The container can appear under `Running` before its ID returns to `Isr`. Once all three IDs appear in `Isr`, find the same three IDs in the leader's `ISR` log entry in terminal 5.
+
+In terminal 4, repeat the command from step 3:
 
 ```bash
 ./kafka kafka-topics --describe --topic failover --under-replicated-partitions
