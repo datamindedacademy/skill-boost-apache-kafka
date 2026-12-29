@@ -127,6 +127,8 @@ key = b"store-1"
 
 Run the producer, then the consumer. The generator reuses the three orders with fresh event IDs. Compare the partition numbers for `ORD-201`, `ORD-203` and `ORD-205` with your first run.
 
+With `store-1` as the key, all nine events went to one partition. Would adding more consumers help?
+
 <details>
 <summary>Why did all nine events go to one partition?</summary>
 
@@ -158,25 +160,6 @@ What if checkout sends no key at all? Set `key = None` and run the producer twic
 Without a key, this producer picks a partition at random. Related events can end up together by chance. If they land in different partitions, Kafka cannot guarantee which one the consumer reads first.
 
 </details>
-
-## Debrief: why did analytics count one payment twice?
-
-Imagine a customer paid 99.95 for `ORD-201` once. The analytics dashboard shows 199.90 for that order. Both entries have the same `event_id`.
-
-Suppose `consumer.py` writes each payment to a database instead of printing it. The insert succeeds, then the consumer crashes before `commit()`. Which event will it read again? What if you commit before the insert instead?
-
-<details>
-<summary>Delivery guarantees</summary>
-
-If you insert first, the saved offset still points to the payment when the consumer crashes. On restart, the consumer can insert it again. This is *at-least-once* processing. A unique constraint on `event_id` lets the database detect a duplicate so the application can skip it safely.
-
-If you commit first and crash before the insert, the consumer skips the payment on restart. This is *at-most-once* processing.
-
-Kafka transactions can commit Kafka output and input offsets together for exactly-once processing within Kafka. A separate database write needs its own coordination or duplicate handling.
-
-</details>
-
-With `store-1` as the key, all nine events went to one partition. Would adding more consumers help?
 
 Restore the order ID as the key in `producer.py`. Leave the cluster running for [04. Scaling consumers](../04-scaling-consumers/).
 

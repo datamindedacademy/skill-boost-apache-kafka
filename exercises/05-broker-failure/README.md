@@ -173,34 +173,6 @@ No. The returning broker copies the records it missed from the new leader. Once 
 
 Stop the producer, consumer and watchers with Ctrl+C.
 
-## Debrief: what if a second broker had failed?
-
-In step 3, checkout printed `sent` while one broker was offline. The [producer](../../scripts/produce.py) uses `acks="all"`. Which brokers did it wait for?
-
-Imagine a second broker failed before the first one caught up. Would checkout still get a confirmation? Discuss this without stopping another broker.
-
-<details>
-<summary>What does <code>acks=all</code> mean when one broker is down?</summary>
-
-Both surviving replicas had to confirm each write. When you created `failover`, you set `min.insync.replicas=2`. With only one replica in sync, Kafka rejects writes that use `acks=all`.
-
-| `acks` | When the producer considers a send successful |
-| --- | --- |
-| `0` | It sends the request without waiting for a broker response. |
-| `1` | The leader writes locally. A failure before replication can lose the record. |
-| `all` | All current in-sync replicas confirm the write. This topic requires at least two. |
-
-</details>
-
-<details>
-<summary>Who chooses the new leader?</summary>
-
-The active KRaft controller chooses a new partition leader. Each node in this lab also runs a controller. When you stopped one node, two of the three controllers remained. That gave them the majority needed to agree on the change.
-
-Losing a second node would leave just one controller. With five controllers, three still form a majority after two failures. Each partition still needs enough in-sync replicas to accept writes with `acks=all`.
-
-</details>
-
 ## Something to think about
 
 The infrastructure team needs to install an operating system update on all three brokers. How could they restart every broker without interrupting checkout?
