@@ -119,3 +119,7 @@ In terminal 1, set `--partition` and `--offset` to the numbers you noted in step
 Check that the single record has key `ORD-101` and event type `ORDER_CREATED`. If you see `PAYMENT_RECEIVED`, compare the two offsets in the replay output and use the earlier one.
 
 Keep the cluster running. In [03. Python applications](../03-python-applications/), checkout and analytics will send and read events with Python.
+
+## Something to think about
+
+The shipping service was offline for two weeks. When it comes back online, some of the older orders are missing from Kafka. What could have happened? How could the team prevent this?

@@ -115,3 +115,7 @@ Compare `LeaderId` with `Leader` for partition 0. The same node can hold both ro
 </details>
 
 Leave the cluster running for [02. Your first events](../02-first-events/).
+
+## Something to think about
+
+All three brokers run on your laptop. What happens to your orders if the laptop stops working? How would you set up the cluster differently in production?

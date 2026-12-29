@@ -201,9 +201,6 @@ Losing a second node would leave just one controller. With five controllers, thr
 
 </details>
 
-<details>
-<summary>How does the team restart all three brokers safely?</summary>
+## Something to think about
 
-Restart one broker at a time. Wait for its replicas to catch up, as you did in step 4, before restarting the next broker. Kubernetes operators such as Strimzi and Koperator can coordinate this rolling restart.
-
-</details>
+The infrastructure team needs to install an operating system update on all three brokers. How could they restart every broker without interrupting checkout?

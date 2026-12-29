@@ -177,3 +177,7 @@ For partitions with no valid saved offset, the [consumer](../../scripts/consume.
 </details>
 
 Stop the consumers in terminals 2 and 3 with Ctrl+C. Leave the cluster running for [05. Broker failure](../05-broker-failure/).
+
+## Something to think about
+
+During a Black Friday sale, the analytics team notices that lag keeps growing on one partition while the other two have almost no lag. What could explain this? Would adding more consumers help?

@@ -179,3 +179,7 @@ Kafka transactions can commit Kafka output and input offsets together for exactl
 With `store-1` as the key, all nine events went to one partition. Would adding more consumers help?
 
 Restore the order ID as the key in `producer.py`. Leave the cluster running for [04. Scaling consumers](../04-scaling-consumers/).
+
+## Something to think about
+
+A customer contacts support because the analytics dashboard shows two payments for the same order. How could you tell whether the customer actually paid twice or the same payment was processed twice?

@@ -126,3 +126,7 @@ The team wants to run a second report. Repeat the consumer command from step 3 w
 `GroupAuthorizationException` returns. The ACL says `patternType=LITERAL`, so the group name must match `reports` exactly.
 
 </details>
+
+## Something to think about
+
+The store expands to several countries. Each country's analytics team should only have access to orders from its own country. All orders currently go to the same `orders` topic. How would you approach this?
