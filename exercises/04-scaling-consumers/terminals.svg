@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="812" height="104" viewBox="0 0 812 104" role="img" aria-labelledby="title description">
+  <title id="title">Terminal guide for step 1</title>
+  <desc id="description">Terminal 1 produces orders. Terminals 2 through 5 run a1 through a4 in the analytics group. Terminal 6 runs Kafka commands.</desc>
+  <style>
+    text { font: 600 17px Arial, sans-serif; }
+    .client { font: 600 20px 'Liberation Mono', monospace; }
+    .number { fill: white; text-anchor: middle; font-size: 19px; }
+    @media (prefers-color-scheme: dark) {
+      .producer { fill: #8ce7ce; }
+      .producer rect:first-child { fill: #103a35; }
+      .consumers { fill: #a6caff; }
+      .consumers rect:first-child { fill: #172e54; }
+      .cli { fill: #d3baff; }
+      .cli rect:first-child { fill: #352650; }
+      .number { fill: #111827; }
+    }
+  </style>
+  <g class="producer" fill="#086354">
+    <rect width="175" height="104" rx="12" fill="#def6ed"/>
+    <text x="20" y="31">Producer</text>
+    <rect x="20" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="37" y="73">1</text>
+    <text class="client" x="66" y="73">orders</text>
+  </g>
+  <g class="consumers" fill="#254eac">
+    <rect x="185" width="442" height="104" rx="12" fill="#e5efff"/>
+    <text x="205" y="31">Consumers in analytics</text>
+    <rect x="205" y="49" width="34" height="34" rx="7"/>
+    <rect x="315" y="49" width="34" height="34" rx="7"/>
+    <rect x="425" y="49" width="34" height="34" rx="7"/>
+    <rect x="535" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="222" y="73">2</text>
+    <text class="number" x="332" y="73">3</text>
+    <text class="number" x="442" y="73">4</text>
+    <text class="number" x="552" y="73">5</text>
+    <text class="client" x="251" y="73">a1</text>
+    <text class="client" x="361" y="73">a2</text>
+    <text class="client" x="471" y="73">a3</text>
+    <text class="client" x="581" y="73">a4</text>
+  </g>
+  <g class="cli" fill="#6940a4">
+    <rect x="637" width="175" height="104" rx="12" fill="#f1e9ff"/>
+    <text x="657" y="31">Kafka CLI</text>
+    <rect x="657" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="674" y="73">6</text>
+    <text class="client" x="703" y="73">groups</text>
+  </g>
+</svg>

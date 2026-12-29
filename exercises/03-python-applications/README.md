@@ -1,10 +1,10 @@
 # 03. Build a Python producer and consumer
 
-15 minutes: 1 minute to introduce the lab, 12 minutes to code, 2 minutes to discuss delivery.
+**15 minutes** · 1 min introduction · 12 min coding · 2 min discussion
 
 The checkout service needs to publish order updates automatically. The analytics team wants to know whether customers paid before their orders shipped. Follow one order through both Python applications.
 
-Run commands from the repository root. You need `uv` and the `orders` topic from [Exercise 01](../01-meet-your-cluster/). Exercise 02 is optional.
+Open **one terminal** at the repository root. You need `uv` and the `orders` topic from [Exercise 01](../01-meet-your-cluster/). Exercise 02 is optional.
 
 <details>
 <summary>Starting here? Prepare the cluster and topic</summary>
@@ -18,7 +18,7 @@ docker compose up -d --wait
 
 </details>
 
-Install the Python dependencies:
+**Terminal · Install the Python dependencies**
 
 ```bash
 uv sync --locked
@@ -28,15 +28,17 @@ uv sync --locked
 
 Look at `order_events()` in [producer.py](producer.py). It generates nine events for three orders: first the orders, then the payments, then the shipping updates.
 
-Kafka stores bytes. The producer uses `JsonSerializer()` to convert each Python dictionary to JSON bytes. The consumer uses it to turn those bytes back into a dictionary.
+Kafka stores bytes. The producer uses `JsonSerializer()` to convert each Python dictionary to JSON bytes. The consumer reverses the process.
 
-Add this import to `producer.py` and [consumer.py](consumer.py):
+![The producer serializes the event dictionary into JSON bytes for the orders topic. The consumer deserializes those bytes into a Python dictionary.](serialization.svg)
+
+**Editor · Add this import to [producer.py](producer.py) and [consumer.py](consumer.py)**
 
 ```python
 from kafka.serializer import JsonSerializer
 ```
 
-In `producer.py`, replace each `...` under TODOs 1 and 2:
+**`producer.py` · Replace each `...` under TODOs 1 and 2**
 
 1. Connect to `BROKERS`. The script runs on the host, so it uses the three `localhost` ports.
 2. Set `acks` to `"all"` so checkout waits for all in-sync replicas to confirm the write.
@@ -55,19 +57,22 @@ delivery = producer.send("orders", key=key, value=event)
 
 </details>
 
-Will all three updates for `ORD-201` land in the same partition even though other orders arrive in between? Run the producer:
+Will all three updates for `ORD-201` land in the same partition even though other orders arrive in between?
+
+**Terminal · Run the producer**
 
 ```bash
 uv run exercises/03-python-applications/producer.py
 ```
 
-Compare the three lines for `ORD-201`. Note the partition and offset of `PAYMENT_RECEIVED` so you can find the same payment in step 2.
+> [!TIP]
+> Compare the three lines for `ORD-201`. Note the **partition and offset** of `PAYMENT_RECEIVED` so you can find the same payment in step 2.
 
 ## 2. Follow an order in the analytics application
 
 The producer already finished. How can a new consumer read those nine events?
 
-In `consumer.py`, replace each `...` under TODOs 3 and 4:
+**`consumer.py` · Replace each `...` under TODOs 3 and 4**
 
 1. Connect to `BROKERS`. Use `"analytics"` as the group ID so the team can track its own progress.
 2. Set `auto_offset_reset` to `"earliest"`. Like `--from-beginning` in the CLI, this starts at the oldest available event in each partition where the group has no valid saved offset.
@@ -88,15 +93,16 @@ Use `consumer.subscribe(["orders"])`. The client polls Kafka as the `for` loop r
 
 </details>
 
-Run the consumer and look for the payment you noted in step 1:
+**Terminal · Run the consumer**
 
 ```bash
 uv run exercises/03-python-applications/consumer.py
 ```
 
-Match the partition and offset. Does `ORDER_SHIPPED` for `ORD-201` come before or after the payment?
+Find the payment from step 1 by its partition and offset. Does `ORDER_SHIPPED` for `ORD-201` come before or after the payment?
 
-The consumer exits after 10 seconds without new events. Will it print the same payment on a second run? Run only the consumer again.
+> [!NOTE]
+> The consumer exits after **10 seconds** without new events. Will it print the same payment on a second run? Run only the consumer again.
 
 <details>
 <summary>What happened to the payment on the second run?</summary>
@@ -119,13 +125,14 @@ Look at `consumer.commit()` after `print()`. It saves the next offset to read fo
 
 A developer suggests grouping orders by store. All three orders come from `store-1`. If you use the store ID as the key, how many partitions will get new events?
 
-In `producer.py`, replace the `key =` line with:
+**`producer.py` · Replace the `key =` line**
 
 ```python
 key = b"store-1"
 ```
 
-Run the producer, then the consumer. The generator reuses the three orders with fresh event IDs. Compare the partition numbers for `ORD-201`, `ORD-203` and `ORD-205` with your first run.
+1. Run the producer again. It reuses the three orders with fresh event IDs.
+2. Run the consumer. Compare the partition numbers for `ORD-201`, `ORD-203` and `ORD-205` with your first run.
 
 With `store-1` as the key, all nine events went to one partition. Would adding more consumers help?
 
@@ -134,7 +141,11 @@ With `store-1` as the key, all nine events went to one partition. Would adding m
 
 The producer hashes the key bytes to choose a partition. As long as the partition count stays the same, the same key goes to the same partition.
 
-The three order IDs happen to use all three partitions. Different keys can also land on the same partition. With `store-1`, every event has the same key, even though the order IDs in the values still differ.
+The three order IDs happen to use all three partitions. Different keys can also land on the same partition.
+
+![With order IDs as keys, each partition gets three events. With store-1 as the key, partition 2 gets all nine.](partition-keys.svg)
+
+With `store-1`, every event has the same key, even though the order IDs in the values still differ.
 
 </details>
 
@@ -145,6 +156,9 @@ Compare your files with the [producer](../../solutions/03-python-applications/pr
 
 ```bash
 uv run solutions/03-python-applications/producer.py
+```
+
+```bash
 uv run solutions/03-python-applications/consumer.py
 ```
 
@@ -161,7 +175,8 @@ Without a key, this producer picks a partition at random. Related events can end
 
 </details>
 
-Restore the order ID as the key in `producer.py`. Leave the cluster running for [04. Scaling consumers](../04-scaling-consumers/).
+> [!IMPORTANT]
+> Restore the order ID as the key in `producer.py`. Leave the cluster running for [04. Scaling consumers](../04-scaling-consumers/).
 
 ## Something to think about
 

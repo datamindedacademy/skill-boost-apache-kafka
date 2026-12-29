@@ -1,10 +1,10 @@
 # 04. Scaling consumers
 
-20 minutes: 2 minutes to introduce the lab, 16 minutes to work, 2 minutes to compare results.
+**20 minutes** · 2 min introduction · 16 min hands-on · 2 min discussion
 
 The store expects a rush of orders during a sale. The analytics team wants to run four copies of its consumer. Will all four have work to do?
 
-You need Docker Compose, `uv` and the three-partition `orders` topic. Stop any clients from earlier labs. Open six terminal tabs (1 to 6) at the repository root.
+You need Docker Compose, `uv` and the three-partition `orders` topic.
 
 <details>
 <summary>Starting here? Prepare the cluster and topic</summary>
@@ -19,40 +19,56 @@ uv sync --locked
 
 </details>
 
+Stop any clients from earlier labs. For step 1, open **six terminal tabs** at the repository root:
+
+![Terminal 1 runs the producer. Terminals 2, 3, 4 and 5 run consumers a1, a2, a3 and a4. Terminal 6 inspects the group.](terminals.svg)
+
 ## 1. Add consumers to `analytics`
 
-In terminal 1, start the [producer](../../scripts/produce.py). It cycles through three orders and sends one event per second. Leave it running.
+**Terminal 1 · Start the [producer](../../scripts/produce.py)**
 
 ```bash
 uv run scripts/produce.py orders
 ```
 
-In terminal 2, start one [consumer](../../scripts/consume.py). It reads from `orders`, joins the `analytics` group and uses `a1` as its client ID.
+Leave it running. It cycles through three orders and sends one event per second.
+
+**Terminal 2 · Start the first [consumer](../../scripts/consume.py)**
 
 ```bash
 uv run scripts/consume.py orders analytics a1
 ```
 
+The arguments are the topic (`orders`), group ID (`analytics`) and client ID (`a1`).
+
 The first line starts with `Assigned:` and lists the partitions for `a1`. Watch the partition numbers (`P0`, `P1`, `P2`) in the events. Which partitions does `a1` read from?
 
-In terminal 3, start a second consumer in the same group:
+**Terminal 3 · Add a second consumer to the same group**
 
 ```bash
 uv run scripts/consume.py orders analytics a2
 ```
 
-Wait for `Assigned:` in terminal 3, then look back at terminal 2. Which partitions does `a1` still read? Which went to `a2`?
+> [!TIP]
+> When `Assigned:` appears in **terminal 3**, look back at **terminal 2**. Which partitions did `a1` keep? Which went to `a2`?
 
-How will three consumers share the partitions? What about four? Start `a3` in terminal 4 and `a4` in terminal 5, one at a time:
+How will three consumers share the partitions? What about four? Add them one at a time. After each start, wait for `Assigned:` and watch the earlier consumers too.
+
+**Terminal 4 · Add `a3`**
 
 ```bash
 uv run scripts/consume.py orders analytics a3
+```
+
+**Terminal 5 · Add `a4`**
+
+```bash
 uv run scripts/consume.py orders analytics a4
 ```
 
-After each start, wait for `Assigned:` in the new tab. Watch the earlier consumers too. Which of the four has no events to read?
+Which of the four has no events to read?
 
-In terminal 6, ask Kafka how the group split the work:
+**Terminal 6 · Inspect the group**
 
 ```bash
 ./kafka kafka-consumer-groups --describe --group analytics --members --verbose
@@ -65,7 +81,9 @@ In [Kafbat](http://localhost:8080), open **Consumers → analytics**. Click **+*
 <details>
 <summary>Why is one consumer idle?</summary>
 
-Within a group, only one consumer reads a given partition at a time. With three partitions, at most three consumers can share the work.
+Within a group, only one consumer reads a given partition at a time. With three partitions, at most three consumers can share the work. Here is one possible assignment:
+
+![Example assignment: a1 reads P0, a2 reads P1, a3 reads P2 and a4 is idle.](assignment.svg)
 
 When a consumer joins or leaves, the group redistributes the partitions. This is a rebalance. Reading can pause briefly while it happens.
 
@@ -79,17 +97,17 @@ Note the idle client's ID. Press Ctrl+C in a tab where a consumer is printing ev
 
 The shipping team copied the analytics command and changed the client ID to `ship`. Now some orders never appear in the shipping logs. Where did they go?
 
-Keep the producer running. Stop the consumers in terminals 3, 4 and 5 with Ctrl+C. If you stopped `a1` during the challenge, restart it in terminal 2.
+> [!IMPORTANT]
+> **Keep the producer and `a1` running.** Stop the consumers in terminals 3, 4 and 5 with Ctrl+C. If you stopped `a1` during the challenge, restart it in terminal 2.
 
-In terminal 3, try the shipping team's command:
+**Terminal 3 · Try the shipping team's command**
 
 ```bash
 uv run scripts/consume.py orders analytics ship
 ```
 
-After the rebalance, pick a new event in terminal 2. Look for its partition and offset in terminal 3. Why did `a1` see it while `ship` missed it?
-
-Run the members command again in terminal 6. Which group did `ship` join?
+1. After the rebalance, pick a new event in **terminal 2**. Look for its partition and offset in **terminal 3**. Why did `a1` see it while `ship` missed it?
+2. Run the members command again in **terminal 6**. Which group did `ship` join?
 
 <details>
 <summary>Hint: compare the group ID and the client ID</summary>
@@ -98,74 +116,81 @@ Run the members command again in terminal 6. Which group did `ship` join?
 
 </details>
 
-In terminal 3, stop `ship` and restart it in its own group, `shipping`:
+**Terminal 3 · Press Ctrl+C and restart `ship` in its own group**
 
 ```bash
 uv run scripts/consume.py orders shipping ship
 ```
 
-Compare the `Assigned:` lines in terminals 2 and 3. Each group now reads all three partitions.
+Compare the `Assigned:` lines in **terminals 2 and 3**. Each group now reads all three partitions.
 
 You can see older events scroll by in terminal 3. If `shipping` is a new group, `ship` reads from the beginning of each partition. If you ran Exercise 02, `ship` resumes where `shipping` left off.
 
-Once `ship` catches up, pick a new event in terminal 1. Look for the same partition and offset in terminals 2 and 3.
+> [!TIP]
+> Once `ship` catches up, pick a new event in **terminal 1**. Look for the same partition and offset in **terminals 2 and 3**.
 
 ## 3. Measure the backlog for `shipping`
 
 The shipping team needs to take `ship` offline for maintenance. Orders keep coming in. How many events will `ship` need to process when it returns?
 
-In terminal 3, stop `ship` with Ctrl+C. Leave the producer and `a1` running for at least 10 seconds.
+In **terminal 3**, stop `ship` with Ctrl+C. Leave the producer and `a1` running for at least 10 seconds.
 
-In terminal 6, compare the two groups. Run this command twice, a few seconds apart:
+**Terminal 6 · Run this command twice, a few seconds apart**
 
 ```bash
 ./kafka kafka-consumer-groups --describe --group shipping --group analytics
 ```
 
-Follow the row for partition 0 in each group. Which `CURRENT-OFFSET` stays fixed? For `shipping`, subtract `CURRENT-OFFSET` from `LOG-END-OFFSET`. Compare the result with `LAG`.
-
-In Kafbat, open **Consumers → shipping** and expand `orders`. How many events are waiting across all three partitions? Compare your answer with **Total lag**.
+1. Find partition 0 in each group. Which `CURRENT-OFFSET` stays fixed?
+2. For `shipping`, subtract `CURRENT-OFFSET` from `LOG-END-OFFSET`. Compare the result with `LAG`.
+3. In Kafbat, open **Consumers → shipping** and expand `orders`. How many events are waiting across all three partitions? Compare your answer with **Total lag**.
 
 <details>
 <summary>What does lag tell me?</summary>
 
-Suppose `CURRENT-OFFSET` is 29 and `LOG-END-OFFSET` is 33. The group saved 29 as the next offset to read. The next write goes to 33. That leaves four events to read: offsets 29, 30, 31 and 32.
+| `CURRENT-OFFSET` | `LOG-END-OFFSET` | `LAG` |
+| --- | --- | --- |
+| 29 (next read) | 33 (next write) | 33 − 29 = 4 |
+
+In this example, four events are waiting at offsets 29, 30, 31 and 32.
 
 While `ship` is offline, every new event adds to the lag for `shipping`. The `analytics` group can show a small lag between automatic commits.
 
 </details>
 
-Stop the producer in terminal 1 so the backlog stops growing. In terminal 6, note the `CURRENT-OFFSET` for `shipping` on partition 0.
+Stop the producer in **terminal 1** so the backlog stops growing. In **terminal 6**, note the `CURRENT-OFFSET` for `shipping` on partition 0.
 
-In terminal 3, restart `ship`:
+**Terminal 3 · Restart `ship`**
 
 ```bash
 uv run scripts/consume.py orders shipping ship
 ```
 
-Compare the first `P0` offset with your number. Repeat the command in terminal 6 until `shipping` shows zero lag on all three partitions.
+Compare the first `P0` offset with your number. Repeat the command in **terminal 6** until `shipping` shows zero lag on all three partitions.
 
 ## 4. Replay the orders from the beginning
 
 The shipping team wants to review all the orders again. What happens if you restart `ship` now that `shipping` has zero lag?
 
-Keep the producer stopped. In terminal 3, press Ctrl+C and restart `ship` in the same group:
+Keep the producer stopped.
+
+**Terminal 3 · Press Ctrl+C and restart `ship` in the same group**
 
 ```bash
 uv run scripts/consume.py orders shipping ship
 ```
 
-You see `Assigned:` but no events. Look at the offsets in terminal 6. Where did `shipping` leave off in each partition?
+You see `Assigned:` but no events. Look at the offsets in **terminal 6**. Where did `shipping` leave off in each partition?
 
 As you saw in step 2, each group saves its own offsets. To replay the orders from the beginning, give `ship` a new group ID. The command below adds a timestamp to `replay-` so each run starts with no saved offsets.
 
-In terminal 3, press Ctrl+C and run:
+**Terminal 3 · Press Ctrl+C and restart `ship` in a new group**
 
 ```bash
 uv run scripts/consume.py orders replay-$(date +%s) ship
 ```
 
-Find the first `P0` event in the replay. Compare its offset with the `CURRENT-OFFSET` for `shipping` in terminal 6.
+Find the first `P0` event in the replay. Compare its offset with the `CURRENT-OFFSET` for `shipping` in **terminal 6**.
 
 <details>
 <summary>How does the consumer choose where to start?</summary>
@@ -176,7 +201,7 @@ For partitions with no valid saved offset, the [consumer](../../scripts/consume.
 
 </details>
 
-Stop the consumers in terminals 2 and 3 with Ctrl+C. Leave the cluster running for [05. Broker failure](../05-broker-failure/).
+Stop the consumers in **terminals 2 and 3** with Ctrl+C. Leave the cluster running for [05. Broker failure](../05-broker-failure/).
 
 ## Something to think about
 

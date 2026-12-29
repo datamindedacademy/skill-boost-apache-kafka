@@ -1,15 +1,17 @@
 # 05. Broker failure
 
-20 minutes: 2 minutes to introduce the lab, 16 minutes to work, 2 minutes to compare results.
+**20 minutes** · 2 min introduction · 16 min hands-on · 2 min discussion
 
 Customers are placing orders when a Kafka broker goes offline. Can the checkout service keep publishing orders? Can the shipping team still read them?
 
-Stop any clients from earlier labs. Open five terminals at the repository root. You need Docker Compose, `uv` and [Kafbat UI](http://localhost:8080).
+You need Docker Compose, `uv` and [Kafbat UI](http://localhost:8080). Stop any clients from earlier labs and open **five terminal tabs** at the repository root.
+
+![Terminal 1 produces orders, 2 consumes them, 3 watches the cluster, 4 runs cluster commands and 5 watches broker logs.](terminals.svg)
 
 <details>
 <summary>Starting here? Prepare the cluster and topic</summary>
 
-In terminal 4, start the cluster and install the Python dependencies:
+**Terminal 4 · Start the cluster and install the Python dependencies**
 
 ```bash
 docker compose up -d --wait
@@ -24,7 +26,7 @@ You will create `failover` in step 1. You do not need the `orders` topic for thi
 
 Use a separate topic called `failover` with just one partition. Every order goes to the same leader, so you know exactly which broker to stop.
 
-In terminal 4, create `failover` and inspect its partition. Keep this terminal for cluster commands.
+**Terminal 4 · Create `failover` and inspect its partition**
 
 ```bash
 ./kafka kafka-topics --create --if-not-exists --topic failover \
@@ -32,9 +34,11 @@ In terminal 4, create `failover` and inspect its partition. Keep this terminal f
 ./kafka kafka-topics --describe --topic failover
 ```
 
-Find `Leader` in the row for partition 0. In Kafbat, open **Topics → failover → Overview**. Hover over the replica IDs to find the same leader. Which container runs it?
+1. Find `Leader` in the row for partition 0. Which container runs it?
+2. In Kafbat, open **Topics → failover → Overview**. Hover over the replica IDs to find the same leader.
 
-Before you continue, look for three brokers under **Brokers** and three IDs under `Isr` in terminal 4. `Isr` lists the in-sync replicas.
+> [!IMPORTANT]
+> Before you continue, look for **three brokers** under **Brokers** and **three IDs** under `Isr` in terminal 4. `Isr` lists the in-sync replicas.
 
 <details>
 <summary>Which container runs the leader?</summary>
@@ -49,38 +53,49 @@ In this example, broker 3 accepts writes, so the container to stop is `kafka-3`.
 
 ## 2. Follow an order from checkout to shipping
 
-In terminal 1, start the [producer](../../scripts/produce.py) for checkout. It prints `sent` each time Kafka confirms a write. Notice how far apart the timestamps are.
+**Terminal 1 · Start the checkout [producer](../../scripts/produce.py)**
 
 ```bash
 uv run scripts/produce.py failover
 ```
 
-In terminal 2, start a test [consumer](../../scripts/consume.py) called `reader` to see which orders reach shipping:
+The producer prints `sent` each time Kafka confirms a write. Notice how far apart the timestamps are.
+
+**Terminal 2 · Start the shipping [consumer](../../scripts/consume.py)**
 
 ```bash
 uv run scripts/consume.py failover monitor reader
 ```
 
-Pick a new `ORDER_CREATED` event in terminal 1. Find the same `P0` offset in terminal 2. You will repeat this while one broker is down.
+Pick a new `ORDER_CREATED` event in **terminal 1**. Find the same `P0` offset in the output from `reader` in **terminal 2**. You will repeat this while one broker is down.
 
-In terminal 3, start the watcher. It repeats the inspection from step 1 so you can see when the leader changes.
+**Terminal 3 · Watch the cluster**
 
 ```bash
 ./scripts/watch-cluster.sh
 ```
 
-Note the current `Leader`, `Replicas` and `Isr`. If you stop the leader, will checkout have to wait for that broker to come back?
+The watcher repeats the inspection from step 1. Note the current `Leader`, `Replicas` and `Isr`. If you stop the leader, will checkout have to wait for that broker to come back?
 
 ## 3. Stop the leader while orders are coming in
 
-Leave the producer and consumer running. In terminal 4, replace `kafka-3` with the current leader from terminal 3. The first command saves its name for recovery. The second abruptly stops that container.
+> [!IMPORTANT]
+> Leave the producer and consumer running. Replace `kafka-3` below with the **current leader** from terminal 3. Stop only that container.
+
+**Terminal 4 · Save the leader's name and stop it abruptly**
 
 ```bash
 broker=kafka-3
 docker compose kill "$broker"
 ```
 
-Watch terminal 3. Which broker takes over? Keep the failed broker offline. Look for a gap between `sent` timestamps in terminal 1. Can you match a new `ORDER_CREATED` offset in terminals 1 and 2?
+Keep the failed broker offline while you compare the output:
+
+| Terminal | What to look for |
+| --- | --- |
+| **3** · Cluster | Which broker takes over as `Leader`? |
+| **1** · Producer | Is there a gap between `sent` timestamps? Find a new `ORDER_CREATED` event. |
+| **2** · Consumer | Can you find the same offset as in terminal 1? |
 
 <details>
 <summary>The output stopped or the watcher printed an error</summary>
@@ -91,9 +106,11 @@ If writes stay paused, run `docker compose ps -a` in terminal 4. Use step 4 to r
 
 </details>
 
-Now compare `Replicas` and `Isr` in terminal 3. Which list still includes the stopped broker?
+Now compare `Replicas` and `Isr` in **terminal 3**. Which list still includes the stopped broker?
 
-On a topic with hundreds of partitions, how would you find the ones missing an in-sync replica? In terminal 4, try Kafka's `--under-replicated-partitions` filter:
+On a topic with hundreds of partitions, how would you find the ones missing an in-sync replica?
+
+**Terminal 4 · Filter for under-replicated partitions**
 
 ```bash
 ./kafka kafka-topics --describe --topic failover --under-replicated-partitions
@@ -107,7 +124,8 @@ Topic: failover    Partition: 0    Leader: 1    Replicas: 3,1,2    Isr: 1,2
 
 The watcher shows every partition in `failover`. The filter shows only *under-replicated* partitions. The only partition in `failover` matches the filter because it has three assigned replicas but only two in sync.
 
-Refresh **Brokers** in Kafbat. Then open **Topics → failover → Overview**. Look for **URP** (under-replicated partitions). One row in terminal 4 means **URP** is 1. What do you expect the filter to show once the stopped broker catches up?
+> [!TIP]
+> Refresh **Brokers** in Kafbat. Then open **Topics → failover → Overview**. One row in terminal 4 means **URP** (under-replicated partitions) is 1. What do you expect the filter to show once the stopped broker catches up?
 
 <details>
 <summary>Why does Kafka still list three replicas?</summary>
@@ -118,7 +136,7 @@ Refresh **Brokers** in Kafbat. Then open **Topics → failover → Overview**. L
 
 ### Confirm the new leader in the broker logs
 
-While the failed broker is still offline, run this in terminal 5:
+**Terminal 5 · Start the log watcher while the broker is offline**
 
 ```bash
 ./scripts/watch-logs.sh
@@ -133,27 +151,28 @@ The script reads `state-change.log` from both surviving brokers and shows change
 
 Broker 1 reports that it became the leader. Broker 2 confirms that broker 1 is now the leader.
 
-Compare the script's output in terminal 5 with the leader shown in terminal 3. Do both brokers agree? Leave the script running to see when the third replica catches up.
+Compare the script's output in **terminal 5** with the leader shown in **terminal 3**. Do both brokers agree? Leave the script running to see when the third replica catches up.
 
 ## 4. Restore the third replica
 
 The store kept taking orders during the outage. How can you tell when the returning broker has caught up?
 
-In terminal 4, use the name you saved in step 3 to restart the same container:
+**Terminal 4 · Restart the container you stopped in step 3**
 
 ```bash
 docker compose start "$broker"
 ```
 
-Watch terminal 3. The container can appear under `Running` before its ID returns to `Isr`. Once all three IDs appear in `Isr`, find the same three IDs in the leader's `ISR` log entry in terminal 5.
+1. In **terminal 3**, wait for all three IDs under `Isr`. The container can appear under `Running` first.
+2. In **terminal 5**, find the same three IDs in the leader's `ISR` log entry.
 
-In terminal 4, repeat the command from step 3:
+**Terminal 4 · Repeat the filter from step 3**
 
 ```bash
 ./kafka kafka-topics --describe --topic failover --under-replicated-partitions
 ```
 
-You can still see partition 0 in terminal 3. The command in terminal 4 only lists under-replicated partitions, so it returns nothing now that all three replicas are back in sync.
+You can still see partition 0 in **terminal 3**. The command in **terminal 4** only lists under-replicated partitions, so it returns nothing now that all three replicas are back in sync.
 
 Refresh the `failover` overview in Kafbat. Has **URP** dropped to zero? Which broker is the leader now? Is it the one you restarted?
 
@@ -161,6 +180,8 @@ Refresh the `failover` overview in Kafbat. Has **URP** dropped to zero? Which br
 <summary>Did the original leader have to take over again?</summary>
 
 No. The returning broker copies the records it missed from the new leader. Once it catches up, it can stay a follower.
+
+![Example for partition 0: broker 3 leads, broker 1 takes over when 3 goes offline, and broker 3 returns as a follower.](recovery.svg)
 
 | After the cluster settles | Healthy | One node down | Recovered |
 | --- | --- | --- | --- |

@@ -1,23 +1,30 @@
 # 01. Meet your Kafka cluster
 
-10 minutes: 1 minute to introduce the lab, 8 minutes to work, 1 minute to compare results.
+**10 minutes** · 1 min introduction · 8 min hands-on · 1 min discussion
 
 The store is about to accept its first online order. If one server goes offline, where can the team find another copy of that order?
 
-You need Docker with Compose. Run all commands from the repository root.
+You need Docker with Compose. Open **one terminal** at the repository root.
 
 ## 1. Meet the three brokers
 
-Start the local cluster. Each Kafka node runs in its own container:
+**Terminal · Start the cluster**
 
 ```bash
 docker compose up -d --wait
 docker compose ps
 ```
 
-Wait until `kafka-1`, `kafka-2`, `kafka-3` and `kafka-ui` are healthy. Open [Kafbat UI](http://localhost:8080), select `workshop` and open **Brokers**.
+Wait until `kafka-1`, `kafka-2`, `kafka-3` and `kafka-ui` are healthy.
 
-Docker shows four containers. Why does Kafbat show only three brokers? Match each broker ID to `KAFKA_NODE_ID` in [compose.yaml](../../compose.yaml). What roles do you see under `KAFKA_PROCESS_ROLES`?
+**Kafbat · Find the brokers**
+
+1. Open [Kafbat UI](http://localhost:8080) and select **workshop → Brokers**.
+2. Match each broker ID to `KAFKA_NODE_ID` in [compose.yaml](../../compose.yaml).
+3. Find `KAFKA_PROCESS_ROLES`. Which two jobs does each Kafka node do?
+
+> [!TIP]
+> Compare `docker compose ps` with the **Brokers** page. Why does Docker show four containers while Kafbat shows three brokers?
 
 <details>
 <summary>What does each container do?</summary>
@@ -42,22 +49,29 @@ docker compose logs --tail 50 kafka-1
 
 ## 2. Give checkout a place to publish orders
 
-The checkout service will send order updates to a topic called `orders`. Does it exist yet? Run Kafka's topic tool inside `kafka-1` to find out:
+The checkout service will send order updates to a topic called `orders`. Does it exist yet?
+
+**Terminal · List topics from inside `kafka-1`**
 
 ```bash
 docker compose exec kafka-1 /opt/kafka/bin/kafka-topics.sh \
   --bootstrap-server kafka-1:19092,kafka-2:19092,kafka-3:19092 --list
 ```
 
-An empty list is normal on a fresh cluster. The three bootstrap addresses tell the tool how to reach Kafka. Try the [wrapper](../../kafka), which picks a running broker and supplies the addresses:
+An empty list is normal on a fresh cluster. The three bootstrap addresses tell the tool how to reach Kafka.
+
+**Terminal · Try the [wrapper](../../kafka)**
 
 ```bash
 ./kafka kafka-topics --list
 ```
 
-The store wants to spread orders across three partitions and keep three copies of each partition. How many copies does that make in total? How many will each broker store?
+The wrapper picks a running broker and supplies the addresses for you. You will use it for the rest of the workshop.
 
-Create `orders` with a replication factor of three:
+> [!NOTE]
+> The store wants three partitions and three copies of each partition. Before you create the topic, predict how many copies Kafka will store in total. How many will each broker hold?
+
+**Terminal · Create `orders` with a replication factor of three**
 
 ```bash
 ./kafka kafka-topics --create --if-not-exists --topic orders \
@@ -71,11 +85,17 @@ Create `orders` with a replication factor of three:
 
 Suppose the first order goes to partition 0. Which broker accepts the write? Which brokers keep the other copies?
 
+**Terminal · Inspect the partitions**
+
 ```bash
 ./kafka kafka-topics --describe --topic orders
 ```
 
-Find `Leader` and `Replicas` in the row for partition 0. In Kafbat, open **Topics → orders → Overview** and hover over the replica IDs. Can you find the same leader?
+Find `Leader` and `Replicas` in the row for partition 0.
+
+**Kafbat · Compare the replica IDs**
+
+Open **Topics → orders → Overview** and hover over the replica IDs. Can you find the same leader?
 
 <details>
 <summary>How do I read a partition row?</summary>
@@ -93,7 +113,9 @@ Find the leaders of partitions 1 and 2 as well. Now pick one broker ID and count
 <details>
 <summary>Does Kafka store nine copies of each order?</summary>
 
-Each order event goes to one partition, so Kafka stores three copies of that event. Across all three partitions, there are nine partition replicas. Each broker stores one copy of each partition.
+Each order event goes to one partition, so Kafka stores three copies of that event. Across all three partitions, there are nine partition replicas. Here is one possible assignment:
+
+![Each row is one partition with a leader and two followers. Each broker stores one copy of all three partitions.](replicas.svg)
 
 The topic also has `min.insync.replicas=2`. A producer using `acks=all` needs at least two replicas in sync to write. You will test this by stopping a broker in [Exercise 05](../05-broker-failure/).
 
