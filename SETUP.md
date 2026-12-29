@@ -147,7 +147,7 @@ Type `RESET` at the prompt. The script removes the workshop containers and data 
 > This deletes all topics, events and consumer offsets in the workshop cluster without prompting. It leaves the cluster offline.
 
 ```bash
-docker compose -f compose.yaml down --volumes
+docker compose down --volumes
 ```
 
 **Remove the separate homework sandbox**
