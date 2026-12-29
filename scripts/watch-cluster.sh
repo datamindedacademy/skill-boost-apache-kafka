@@ -10,5 +10,5 @@ while true; do
     if ! ./kafka kafka-topics --describe --topic failover 2>&1 | grep 'Partition:'; then
         echo 'Could not describe failover. Retrying...' >&2
     fi
-    sleep 2
+    sleep 1
 done

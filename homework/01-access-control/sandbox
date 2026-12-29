@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+compose=(docker compose -f compose.yaml -p kafka-acl-homework)
+
+kafka() {
+    local user=$1 tool=$2
+    shift 2
+    "${compose[@]}" exec -T broker "/opt/kafka/bin/$tool.sh" \
+        --bootstrap-server 127.0.0.1:9092 --command-config "/tmp/$user.properties" "$@"
+}
+
+case ${1:-} in
+    start)
+        "${compose[@]}" up -d --force-recreate --wait
+        kafka admin kafka-topics --create --topic orders --partitions 1 --replication-factor 1
+        kafka admin kafka-acls --add --allow-principal User:analytics --operation Read --topic orders
+        kafka admin kafka-console-producer --topic orders --sync \
+            --reader-property parse.key=true --reader-property 'key.separator=|' <<'EOF'
+ORD-301|{"order_id":"ORD-301","event_type":"ORDER_CREATED","amount":49.95}
+EOF
+        ;;
+    stop)
+        "${compose[@]}" down -v
+        ;;
+    admin|analytics)
+        if [[ ! ${2:-} =~ ^kafka-[a-z0-9-]+$ ]]; then
+            echo 'Usage: ./sandbox <admin|analytics> <kafka-command> [arguments]' >&2
+            exit 2
+        fi
+        kafka "$@"
+        ;;
+    *)
+        echo 'Usage: ./sandbox start | stop | <admin|analytics> <kafka-command> [arguments]' >&2
+        exit 2
+        ;;
+esac

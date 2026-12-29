@@ -12,7 +12,7 @@ By the end, participants can:
 - Trace an event from producer to consumer. Explain how keys affect partitioning and where Kafka guarantees order.
 - Explain offsets, retention, compaction, replay, consumer groups, rebalancing and lag.
 - Run a cluster, use the CLI and Kafbat UI, and send and receive JSON events in Python.
-- Diagnose missing events. Explain duplicates, delivery guarantees, schema evolution and access control lists (ACLs).
+- Diagnose missing events. Explain duplicates, delivery guarantees and access control lists (ACLs).
 - Observe a broker failure and explain replication, leadership, controller quorum and recovery.
 
 Leave out performance tuning, consensus internals, transaction implementation, production administration, Kubernetes deployment, change data capture and Debezium.
@@ -99,8 +99,7 @@ Compare `acks=0`, `1` and `all` with `min.insync.replicas`. Discuss a second fai
 
 ## Short homework
 
-1. **ACLs (10 to 15 minutes).** Provide a separate single-node Compose sandbox, disposable SASL/PLAIN identities, KRaft StandardAuthorizer and no published ports. Seed `orders`. Analytics has topic read access but lacks group access. Diagnose the error, grant group read access as administrator, consume and verify that producing is still forbidden.
-2. **Schema evolution (10 minutes).** Add `currency` to JSON, then change `amount` from a number to an object. Observe the failure, support both formats and replay historical records. Explain compatibility policies and Schema Registry without running extra services.
+**ACLs (10 to 15 minutes).** Provide a separate single-node Compose sandbox, disposable SASL/PLAIN identities, KRaft StandardAuthorizer and no published ports. Seed `orders`. Analytics has topic read access but lacks group access. Diagnose the error, grant group read access as administrator, consume and verify that producing is still forbidden.
 
 ## Participant materials
 
@@ -108,7 +107,7 @@ Compare `acks=0`, `1` and `all` with `min.insync.replicas`. Discuss a second fai
 - `exercises/README.md` lists the labs and a cheat sheet for topics, messages, groups, offset resets, replication, ACLs and cluster commands. Map standard Kafka properties to Python parameters.
 - Use `exercises/01-meet-your-cluster/`, `02-first-events/`, `03-python-applications/`, `04-scaling-consumers/` and `05-broker-failure/`.
 - Each lab includes timing, goals, scenario, prerequisites, predictions, tasks, verification, collapsible hints and explanations, a short challenge and solutions.
-- Support independent starts with `scripts/setup.sh`, `scripts/reset.sh`, prepared data and complete implementations in `solutions/`. Keep homework in `homework/01-access-control/` and `homework/02-schema-evolution/`.
+- Support independent starts with `scripts/setup.sh`, `scripts/reset.sh`, prepared data and complete implementations in `solutions/`. Keep the homework in `homework/01-access-control/`.
 
 ## Presentation
 
@@ -120,7 +119,7 @@ The 36 main slides follow this sequence:
 | --- | --- |
 | 1 to 8 (8 min) | Introduction, goals, shoe order, interested teams, growing integrations, shipping outage, alternatives and the event log. Pause for the opening architecture discussion. |
 | 9 to 20 (12 min) | Event anatomy, producers and consumers, topics, ordered partitions, independent reads, retention, compaction and tombstones, scale, keys, ordering, group offsets and shared work. |
-| 21 to 28 (10 min) | Brokers, replication, KRaft controllers, ZooKeeper in Kafka 3 and its removal in 4.0, serialization, schema evolution, authentication and encryption, and an analytics ACL example. |
+| 21 to 28 (10 min) | Brokers, replication, KRaft controllers, ZooKeeper in Kafka 3 and its removal in 4.0, serialization, authentication and encryption, and an analytics ACL example. |
 | 29 to 33 | One handoff per lab with path, time limit, tasks, completion criterion and optional challenge. Explain delivery guarantees after lab 03. Introduce rebalance and failure mechanics during the labs. |
 | 34 to 36 | Discuss whether Kafka fits 100 orders a day. Place Connect, Streams and Schema Registry in the ecosystem. Close with independent readers of one log, resources and questions. |
 
@@ -136,7 +135,7 @@ Add the reference appendix last: replication and acknowledgments, delivery guara
 | 1 | Compose, Kafbat UI, CLI wrapper and Python compatibility | Infrastructure review |
 | 2 | Labs 01 to 03 and solutions | |
 | 3 | Labs 04 and 05, troubleshooting and observation scripts | Exercise review |
-| 4 | Two homework exercises | |
+| 4 | Access control homework | |
 | 5 | Participant materials, cheat sheet, setup and reset | |
 | 6 | Slidev theme, refined storyline and three sample slides | Presentation review |
 | 7 | Full deck and presenter notes | |
