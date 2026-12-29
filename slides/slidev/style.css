@@ -1,0 +1,52 @@
+@import '@fontsource/dm-sans/latin-400.css';
+@import '@fontsource/dm-sans/latin-700.css';
+@import '@fontsource/el-messiri/latin-400.css';
+@import '@fontsource/el-messiri/latin-700.css';
+
+.slidev-layout {
+  --green: #086354;
+  --blue: #254eac;
+  --amber: #875010;
+  --purple: #4930ba;
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  margin: auto 0;
+  text-align: center;
+  font-size: 20px;
+}
+.figure .row, .lab-line { display: flex; align-items: center; gap: 16px; justify-content: center; }
+.figure .matrix { display: grid; gap: 10px; align-items: center; }
+.figure .box, .app-tile {
+  border-radius: 12px;
+  padding: 15px 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.figure .equal > .box { flex: 1; }
+.figure .box small { display: block; margin-top: 5px; font-size: 17px; font-weight: 400; }
+.figure .box i, .app-tile i { font-size: 29px; display: inline-block; vertical-align: middle; margin-right: 9px; }
+.figure .hint, .lab-line { color: var(--kn-muted); font-size: 18px; }
+.k-write { color: var(--green); background: #def6ed; }
+.k-read { color: var(--blue); background: #e5efff; }
+.k-log { color: var(--purple); background: var(--kn-lilac); }
+.k-idle { color: var(--amber); background: #fff2d2; outline: 2px dashed #b57516; outline-offset: -2px; }
+.k-muted { color: var(--kn-muted); background: var(--kn-surface); }
+.k-key { font-family: 'Liberation Mono', monospace; font-size: .95em; }
+.flow-arrow { color: #626184; font-size: 32px; line-height: 1; }
+.slidev-layout .figure a, .slidev-layout .lab-line a { border: none; }
+.slidev-layout .figure a:hover, .slidev-layout .lab-line a:hover { text-decoration: underline; }
+.order-photo { height: 100%; border-radius: 16px; object-fit: cover; }
+.receipt { margin-top: 32px; font-size: 22px; }
+.receipt strong { display: block; font-size: 26px; color: var(--green); }
+.record-label { font-size: 17px; color: var(--kn-muted); font-weight: 700; }
+.figure .log-row { display: grid; grid-template-columns: repeat(var(--slots, 9), 1fr); gap: 8px; align-items: center; }
+.figure .log-row .box { padding: 13px 4px; }
+.figure .narrow { font-size: 18px; gap: 8px; }
+.figure .narrow .box { padding: 10px; }
+.figure .wire { height: 3px; flex: 1; background: #767398; }
+.figure .group { border: 2px solid #c9c8eb; border-radius: 18px; padding: 18px; }
+.figure .group > .record-label { margin-bottom: 12px; }

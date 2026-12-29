@@ -1,0 +1,80 @@
+/* Dataminded Keynote theme. Values come from the "Keynote template" Google Slides deck.
+   Positions are percentages of the 16:9 slide so they survive any canvasWidth. */
+:root {
+  --kn-navy: #080635;
+  --kn-violet: #543edc;
+  --kn-lilac: #e9edff;
+  --kn-ink: #080635;
+  --kn-muted: #4a4870;
+  --kn-surface: #f3f3f6;
+  --slidev-theme-primary: var(--kn-violet);
+}
+
+.slidev-layout {
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--kn-ink);
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Titles: El Messiri regular, emphasis words in bold (no colour change). */
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+  font-family: 'El Messiri', ui-serif, Georgia, serif;
+  font-weight: 400;
+  color: inherit;
+  line-height: 1.2;
+  margin: 0;
+}
+.slidev-layout h1 { font-size: 46px; }
+.slidev-layout h2 { font-size: 30px; }
+.slidev-layout h3 { font-size: 20px; font-family: 'DM Sans', sans-serif; font-weight: 700; }
+.slidev-layout h1 strong,
+.slidev-layout h2 strong { font-weight: 700; }
+
+.slidev-layout p { margin: 0 0 12px; }
+.slidev-layout ul { margin: 0; padding-left: 20px; list-style: disc; }
+.slidev-layout li { margin-bottom: 6px; }
+.slidev-layout li::marker { color: var(--kn-violet); }
+.slidev-layout a { color: var(--kn-violet); }
+.slidev-layout code { color: var(--kn-violet); }
+.slidev-layout strong { font-weight: 700; }
+.slidev-layout img { max-width: 100%; }
+
+/* Short accent bar under a title */
+.kn-bar {
+  display: block;
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--kn-violet);
+  margin-top: 22px;
+}
+.kn-dark .kn-bar { background: #fff; width: 84px; height: 4px; }
+
+/* Dark slides */
+.kn-dark { color: #fff; }
+.kn-dark a, .kn-dark code { color: #cacdf9; }
+
+/* Small grey label top-right (talk name, section, speaker) */
+.kn-label {
+  position: absolute;
+  top: 7.6%;
+  right: 6%;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--kn-muted);
+  z-index: 3;
+}
+.kn-dark .kn-label { color: rgba(255, 255, 255, 0.75); }
+
+/* Content above decorations */
+.kn-content { position: relative; z-index: 2; }
+
+/* Caption under images and diagrams */
+.kn-caption { font-size: 11px; font-weight: 700; text-align: center; margin-top: 6px; }
