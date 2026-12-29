@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="812" height="114" viewBox="0 0 812 114" role="img" aria-labelledby="title description">
+  <title id="title">How an order event travels through Kafka</title>
+  <desc id="description">The producer converts a dictionary to JSON bytes. Kafka stores the bytes in orders. The consumer turns them back into a dictionary.</desc>
+  <style>
+    text { font: 600 17px Arial, sans-serif; text-anchor: middle; }
+    .name { font: 600 19px 'Liberation Mono', monospace; }
+    .step { fill: #495b72; font-size: 15px; }
+    path { stroke: #536781; stroke-width: 2; fill: none; }
+    @media (prefers-color-scheme: dark) {
+      .producer { fill: #8ce7ce; }
+      .producer rect { fill: #103a35; }
+      .consumer { fill: #a6caff; }
+      .consumer rect { fill: #172e54; }
+      .topic { fill: #d3baff; }
+      .topic rect { fill: #352650; }
+      .step { fill: #cdd9ea; }
+      path { stroke: #b7c9df; }
+    }
+  </style>
+  <g class="producer" fill="#086354">
+    <rect width="192" height="114" rx="12" fill="#def6ed"/>
+    <text class="name" x="96" y="43">producer.py</text>
+    <text x="96" y="79">Python dictionary</text>
+  </g>
+  <text class="step" x="251" y="46">Serialize</text>
+  <path d="M204 66h93m-8-8 8 8-8 8"/>
+  <g class="topic" fill="#6940a4">
+    <rect x="310" width="192" height="114" rx="12" fill="#f1e9ff"/>
+    <text class="name" x="406" y="43">orders</text>
+    <text x="406" y="79">JSON bytes</text>
+  </g>
+  <text class="step" x="561" y="46">Deserialize</text>
+  <path d="M514 66h93m-8-8 8 8-8 8"/>
+  <g class="consumer" fill="#254eac">
+    <rect x="620" width="192" height="114" rx="12" fill="#e5efff"/>
+    <text class="name" x="716" y="43">consumer.py</text>
+    <text x="716" y="79">Python dictionary</text>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="744" height="236" viewBox="0 0 744 236" role="img" aria-labelledby="title description">
+  <title id="title">Where the nine new events land</title>
+  <desc id="description">With order IDs as keys, ORD-205 goes to P0, ORD-201 to P1 and ORD-203 to P2. With the key store-1 all nine events go to P2.</desc>
+  <style>
+    text { font: 600 17px Arial, sans-serif; fill: #293b51; }
+    .key { font: 600 17px 'Liberation Mono', monospace; }
+    .background { fill: #f6f8fb; }
+    .track { fill: #e5ebf3; }
+    .order { fill: #086354; }
+    .store { fill: #6940a4; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e8eef6; }
+      .background { fill: #161f2c; }
+      .track { fill: #293b51; }
+      .order { fill: #8ce7ce; }
+      .store { fill: #d3baff; }
+    }
+  </style>
+  <defs>
+    <g id="three-events">
+      <rect width="23" height="28" rx="4"/>
+      <rect x="28" width="23" height="28" rx="4"/>
+      <rect x="56" width="23" height="28" rx="4"/>
+    </g>
+    <rect id="track" class="track" width="266" height="42" rx="7"/>
+  </defs>
+  <rect class="background" width="744" height="236" rx="12"/>
+  <text x="80" y="34">Key: order ID</text>
+  <text x="406" y="34">Key: store-1</text>
+  <text x="22" y="80">P0</text>
+  <text x="22" y="132">P1</text>
+  <text x="22" y="184">P2</text>
+  <use xlink:href="#track" x="80" y="53"/>
+  <use xlink:href="#track" x="80" y="105"/>
+  <use xlink:href="#track" x="80" y="157"/>
+  <use xlink:href="#three-events" class="order" x="89" y="60"/>
+  <use xlink:href="#three-events" class="order" x="89" y="112"/>
+  <use xlink:href="#three-events" class="order" x="89" y="164"/>
+  <text class="key" x="190" y="80">ORD-205</text>
+  <text class="key" x="190" y="132">ORD-201</text>
+  <text class="key" x="190" y="184">ORD-203</text>
+  <use xlink:href="#track" x="406" y="53"/>
+  <use xlink:href="#track" x="406" y="105"/>
+  <use xlink:href="#track" x="406" y="157"/>
+  <use xlink:href="#three-events" class="store" x="415" y="164"/>
+  <use xlink:href="#three-events" class="store" x="499" y="164"/>
+  <use xlink:href="#three-events" class="store" x="583" y="164"/>
+  <text x="352" y="80">3</text>
+  <text x="352" y="132">3</text>
+  <text x="352" y="184">3</text>
+  <text x="680" y="80">0</text>
+  <text x="680" y="132">0</text>
+  <text x="680" y="184">9</text>
+  <text x="80" y="222" style="font-size:15px">Each block represents one new event.</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="812" height="104" viewBox="0 0 812 104" role="img" aria-labelledby="title description">
+  <title id="title">Follow an order from checkout to shipping</title>
+  <desc id="description">The producer in terminal 2 writes to the orders topic. The consumer in terminal 1 reads from it.</desc>
+  <style>
+    text { font: 600 17px Arial, sans-serif; }
+    .name { font: 600 20px 'Liberation Mono', monospace; }
+    .number { fill: white; text-anchor: middle; font-size: 19px; }
+    .arrow { fill: none; stroke: #536781; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      .producer { fill: #8ce7ce; }
+      .producer rect:first-child { fill: #103a35; }
+      .consumer { fill: #a6caff; }
+      .consumer rect:first-child { fill: #172e54; }
+      .topic { fill: #d3baff; }
+      .topic rect { fill: #352650; }
+      .number { fill: #111827; }
+      .arrow { stroke: #b7c9df; }
+    }
+  </style>
+  <g class="producer" fill="#086354">
+    <rect width="240" height="104" rx="12" fill="#def6ed"/>
+    <text x="20" y="31">Producer</text>
+    <rect x="20" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="37" y="73">2</text>
+    <text class="name" x="66" y="73">checkout</text>
+  </g>
+  <path class="arrow" d="M250 52h47m-8-8 8 8-8 8 M514 52h47m-8-8 8 8-8 8"/>
+  <g class="topic" fill="#6940a4" text-anchor="middle">
+    <rect x="308" width="196" height="104" rx="12" fill="#f1e9ff"/>
+    <text x="406" y="31">Kafka topic</text>
+    <text class="name" x="406" y="73">orders</text>
+  </g>
+  <g class="consumer" fill="#254eac">
+    <rect x="572" width="240" height="104" rx="12" fill="#e5efff"/>
+    <text x="592" y="31">Consumer</text>
+    <rect x="592" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="609" y="73">1</text>
+    <text class="name" x="638" y="73">shipping</text>
+  </g>
+</svg>

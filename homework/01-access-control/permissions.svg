@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="230" viewBox="0 0 680 230" role="img" aria-labelledby="title description">
+  <title id="title">What User:analytics can do before and after the group grant</title>
+  <desc id="description">Reading orders is always allowed. Reading the reports group becomes allowed in step 3. Writing orders is always denied.</desc>
+  <style>
+    text { font: 600 17px Arial, sans-serif; fill: #293b51; }
+    .name { font: 600 17px 'Liberation Mono', monospace; }
+    .background { fill: #f6f8fb; }
+    .allowed rect { fill: #def6ed; }
+    .allowed text { fill: #086354; }
+    .denied rect { fill: #fff2d2; stroke: #b57516; stroke-dasharray: 5 3; }
+    .denied text { fill: #875010; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e8eef6; }
+      .background { fill: #161f2c; }
+      .allowed rect { fill: #103a35; }
+      .allowed text { fill: #8ce7ce; }
+      .denied rect { fill: #493317; }
+      .denied text { fill: #ffe1a1; }
+    }
+  </style>
+  <defs>
+    <g id="allowed" class="allowed" text-anchor="middle">
+      <rect width="142" height="44" rx="7"/>
+      <text x="71" y="28">Allowed</text>
+    </g>
+    <g id="denied" class="denied" text-anchor="middle">
+      <rect width="142" height="44" rx="7"/>
+      <text x="71" y="28">Denied</text>
+    </g>
+  </defs>
+  <rect class="background" width="680" height="230" rx="12"/>
+  <text class="name" x="24" y="33">User:analytics</text>
+  <text x="431" y="33" text-anchor="middle">Before step 3</text>
+  <text x="589" y="33" text-anchor="middle">After step 3</text>
+  <text x="24" y="80">READ on topic <tspan class="name">orders</tspan></text>
+  <text x="24" y="137">READ on group <tspan class="name">reports</tspan></text>
+  <text x="24" y="194">WRITE on topic <tspan class="name">orders</tspan></text>
+  <use xlink:href="#allowed" x="360" y="52"/>
+  <use xlink:href="#allowed" x="518" y="52"/>
+  <use xlink:href="#denied" x="360" y="109"/>
+  <use xlink:href="#allowed" x="518" y="109"/>
+  <use xlink:href="#denied" x="360" y="166"/>
+  <use xlink:href="#denied" x="518" y="166"/>
+</svg>

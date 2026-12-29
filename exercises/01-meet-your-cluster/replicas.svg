@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="230" viewBox="0 0 680 230" role="img" aria-labelledby="title description">
+  <title id="title">One possible assignment for orders</title>
+  <desc id="description">Brokers 1, 2 and 3 each store partitions 0, 1 and 2. In this example, each broker leads one partition and follows the other two.</desc>
+  <style>
+    text { font: 600 17px Arial, sans-serif; text-anchor: middle; fill: #293b51; }
+    .background { fill: #f6f8fb; }
+    .leader rect { fill: #086354; }
+    .leader text { fill: white; }
+    .follower rect { fill: #e5efff; }
+    .follower text { fill: #254eac; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e8eef6; }
+      .background { fill: #161f2c; }
+      .leader rect { fill: #8ce7ce; }
+      .leader text { fill: #103a35; }
+      .follower rect { fill: #172e54; }
+      .follower text { fill: #a6caff; }
+    }
+  </style>
+  <defs>
+    <g id="leader" class="leader">
+      <rect width="160" height="44" rx="7"/>
+      <text x="80" y="28">Leader</text>
+    </g>
+    <g id="follower" class="follower">
+      <rect width="160" height="44" rx="7"/>
+      <text x="80" y="28">Follower</text>
+    </g>
+  </defs>
+  <rect class="background" width="680" height="230" rx="12"/>
+  <text x="236" y="33">Broker 1</text>
+  <text x="408" y="33">Broker 2</text>
+  <text x="580" y="33">Broker 3</text>
+  <text x="78" y="80">Partition 0</text>
+  <text x="78" y="137">Partition 1</text>
+  <text x="78" y="194">Partition 2</text>
+  <use xlink:href="#leader" x="156" y="52"/>
+  <use xlink:href="#follower" x="328" y="52"/>
+  <use xlink:href="#follower" x="500" y="52"/>
+  <use xlink:href="#follower" x="156" y="109"/>
+  <use xlink:href="#leader" x="328" y="109"/>
+  <use xlink:href="#follower" x="500" y="109"/>
+  <use xlink:href="#follower" x="156" y="166"/>
+  <use xlink:href="#follower" x="328" y="166"/>
+  <use xlink:href="#leader" x="500" y="166"/>
+</svg>

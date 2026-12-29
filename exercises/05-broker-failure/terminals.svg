@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="812" height="104" viewBox="0 0 812 104" role="img" aria-labelledby="title description">
+  <title id="title">Terminal guide for the broker failure exercise</title>
+  <desc id="description">Use terminals 1 and 2 for the producer and consumer. Watch the cluster in 3, run commands in 4, and watch broker logs in 5.</desc>
+  <style>
+    text { font: 600 17px Arial, sans-serif; }
+    .name { font: 600 18px 'Liberation Mono', monospace; }
+    .number { fill: white; text-anchor: middle; font-size: 19px; }
+    @media (prefers-color-scheme: dark) {
+      .producer { fill: #8ce7ce; }
+      .producer rect:first-child { fill: #103a35; }
+      .consumer { fill: #a6caff; }
+      .consumer rect:first-child { fill: #172e54; }
+      .tools { fill: #d3baff; }
+      .tools rect:first-child { fill: #352650; }
+      .number { fill: #111827; }
+    }
+  </style>
+  <g class="producer" fill="#086354">
+    <rect width="178" height="104" rx="12" fill="#def6ed"/>
+    <text x="18" y="31">Producer</text>
+    <rect x="18" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="35" y="73">1</text>
+    <text class="name" x="64" y="73">checkout</text>
+  </g>
+  <g class="consumer" fill="#254eac">
+    <rect x="188" width="156" height="104" rx="12" fill="#e5efff"/>
+    <text x="206" y="31">Consumer</text>
+    <rect x="206" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="223" y="73">2</text>
+    <text class="name" x="252" y="73">reader</text>
+  </g>
+  <g class="tools" fill="#6940a4">
+    <rect x="354" width="458" height="104" rx="12" fill="#f1e9ff"/>
+    <text x="372" y="31">Cluster tools</text>
+    <rect x="372" y="49" width="34" height="34" rx="7"/>
+    <rect x="524" y="49" width="34" height="34" rx="7"/>
+    <rect x="687" y="49" width="34" height="34" rx="7"/>
+    <text class="number" x="389" y="73">3</text>
+    <text class="number" x="541" y="73">4</text>
+    <text class="number" x="704" y="73">5</text>
+    <text class="name" x="418" y="73">cluster</text>
+    <text class="name" x="570" y="73">commands</text>
+    <text class="name" x="733" y="73">logs</text>
+  </g>
+</svg>
